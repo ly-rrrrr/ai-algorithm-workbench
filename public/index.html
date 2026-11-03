@@ -1,0 +1,247 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="项目感知的 AI 校招算法训练工作台">
+  <title>AI 校招算法训练工作台</title>
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <div class="shell">
+    <header class="topbar">
+      <div>
+        <p class="eyebrow">AI ALGORITHM STUDIO</p>
+        <h1>专题训练工作台</h1>
+        <p class="subtitle">专题、知识卡、题目、评测与分镜讲解保持同步</p>
+      </div>
+      <div class="stats" aria-label="训练统计">
+        <span>已完成 <strong id="completed-count">18</strong> 题</span>
+        <span>综合掌握度 <strong id="mastery-value">42%</strong></span>
+      </div>
+    </header>
+
+    <div class="workspace">
+      <aside class="panel topics" aria-label="算法专题">
+        <p class="eyebrow">TOPIC MAP</p>
+        <h2>算法专题</h2>
+        <label class="sr-only" for="topic-search">搜索专题</label>
+        <input id="topic-search" class="search" type="search" placeholder="搜索专题 / 题目">
+        <button id="upload-problem-button" type="button" class="button upload-problem">录入题目并智能归类</button>
+        <div id="problem-status-filters" class="problem-status-filters" aria-label="按完成状态筛选题目">
+          <button type="button" class="active" data-problem-status="all">全部</button>
+          <button type="button" data-problem-status="pending"><i class="problem-status-dot pending"></i>待做</button>
+          <button type="button" data-problem-status="completed"><i class="problem-status-dot completed"></i>已完成</button>
+        </div>
+        <nav id="topic-list" class="topic-list"></nav>
+        <section class="weak-card">
+          <span>当前薄弱点</span>
+          <ul id="weak-points"><li>左边界收缩</li><li>复杂度判断</li></ul>
+        </section>
+      </aside>
+
+      <main class="practice">
+        <section class="panel problem-card" aria-labelledby="problem-title">
+          <div class="problem-head">
+            <div>
+              <p id="problem-meta" class="badge">中等 · 滑动窗口</p>
+              <h2 id="problem-title">无重复字符的最长子串</h2>
+            </div>
+            <button id="generate-problem-button" class="button ghost">AI 出一道变式题</button>
+          </div>
+          <p id="problem-description">给定一个字符串 s，请找出其中不含重复字符的最长子串长度。使用 Python 3 ACM 模式完成。</p>
+          <div class="problem-grid">
+            <details class="knowledge-card" open>
+              <summary>知识卡</summary>
+              <div><strong>识别信号</strong><ul id="knowledge-signals"></ul></div>
+              <div><strong>核心模板</strong><p id="knowledge-template"></p></div>
+              <div><strong>常见陷阱</strong><ul id="knowledge-pitfalls"></ul></div>
+            </details>
+            <div class="format-card">
+              <p><strong>输入</strong><span id="input-format"></span></p>
+              <p><strong>输出</strong><span id="output-format"></span></p>
+              <p><strong>范围</strong><span id="problem-constraints"></span></p>
+            </div>
+          </div>
+          <section class="samples-section" aria-label="公开样例">
+            <div class="section-row"><strong>公开样例</strong><span>可填入自测，也可直接运行</span></div>
+            <div id="public-samples" class="sample-list"></div>
+          </section>
+          <section id="judge-panel" class="judge-panel" hidden aria-live="polite">
+            <div class="section-row"><strong>本次评测</strong><span id="judge-progress"></span></div>
+            <div id="judge-summary" class="judge-summary"></div>
+            <div id="judge-failures" class="judge-failures"></div>
+          </section>
+        </section>
+
+        <div id="problem-editor-resizer" class="practice-resizer" role="separator" aria-label="调整题目区和代码区高度" aria-orientation="horizontal" tabindex="0"></div>
+
+        <section class="panel editor-card" aria-labelledby="editor-label">
+          <div class="editor-head">
+            <span id="editor-label">solution.py</span>
+            <span id="runtime-status" class="runtime-status idle">正在加载编辑器…</span>
+          </div>
+          <div class="ide-body">
+            <div class="editor-pane">
+              <div id="editor-host" class="editor-host" aria-label="Python 代码编辑器"></div>
+              <textarea id="code-editor" class="fallback-editor" spellcheck="false" aria-label="Python 代码编辑器"></textarea>
+            </div>
+            <div id="debug-editor-resizer" class="debug-resizer" role="separator" aria-label="调整代码区和调试区高度" aria-orientation="horizontal" tabindex="0"></div>
+            <section id="debug-panel" class="debug-panel" hidden aria-label="Python 调试器">
+              <header class="debug-head">
+                <div><strong>调试轨迹</strong><span id="debug-status">尚未开始</span></div>
+                <div class="debug-actions">
+                  <button id="debug-prev" class="mini-button" type="button">上一步</button>
+                  <button id="debug-next" class="mini-button" type="button" title="跳到下一条执行语句（F10）">单步</button>
+                  <button id="debug-continue" class="mini-button primary-mini" type="button" title="直接运行到下一个断点（F5）">继续到断点</button>
+                  <button id="debug-close" class="mini-button" type="button">关闭</button>
+                </div>
+              </header>
+              <div class="debug-breakpoints">
+                <span>断点</span>
+                <input id="debug-breakpoint-lines" type="text" inputmode="numeric" placeholder="点击左侧行号，或输入 8, 15">
+                <button id="debug-apply-breakpoints" class="mini-button" type="button">应用</button>
+              </div>
+              <div class="debug-timeline">
+                <input id="debug-range" type="range" min="0" max="0" value="0" aria-label="调试执行步骤">
+                <span id="debug-position">0 / 0</span>
+              </div>
+              <div id="debug-metrics" class="debug-metrics"></div>
+              <div class="debug-body">
+                <div class="debug-current"><span>当前语句</span><code id="debug-source">—</code><pre id="debug-output"></pre></div>
+                <div class="debug-variables-wrap">
+                  <table class="debug-variables"><thead><tr><th>作用域</th><th>变量</th><th>类型</th><th>值</th></tr></thead><tbody id="debug-variables"></tbody></table>
+                </div>
+              </div>
+            </section>
+            <div id="debug-console-resizer" class="debug-resizer" role="separator" aria-label="调整调试区和控制台高度" aria-orientation="horizontal" tabindex="0"></div>
+            <section class="console" aria-label="Python 运行控制台">
+              <div class="console-pane">
+                <label for="stdin-input">标准输入 <span>stdin</span></label>
+                <textarea id="stdin-input" spellcheck="false" placeholder="在这里输入测试数据，例如：&#10;abcabcbb"></textarea>
+              </div>
+              <div class="console-pane output-pane">
+                <div class="console-label">运行结果 <span>stdout / stderr</span></div>
+                <pre id="run-output" aria-live="polite">点击“运行”执行当前代码。</pre>
+              </div>
+            </section>
+          </div>
+        </section>
+
+        <section class="panel runbar">
+          <span>浏览器内 Python · 5 秒超时</span>
+          <div>
+            <button id="stop-run-button" class="button ghost danger" hidden>停止</button>
+            <button id="debug-button" class="button ghost">调试运行</button>
+            <button id="run-button" class="button ghost">运行</button>
+            <button id="submit-button" class="button primary">提交评测</button>
+          </div>
+        </section>
+      </main>
+
+      <aside class="panel coach" aria-label="学习教练">
+        <header class="coach-head">
+          <div class="coach-title-row">
+            <h2>学习教练</h2>
+            <div class="coach-title-actions"><span id="ai-status" class="status pending">检查配置中</span><button id="model-settings-button" type="button" class="button ghost" disabled aria-controls="model-config-panel" aria-expanded="false">模型配置</button></div>
+          </div>
+          <p id="context-status">当前专题 · 题目 · 代码 · 薄弱点</p>
+        </header>
+        <section id="model-config-panel" class="model-config-panel" hidden aria-labelledby="model-config-title">
+          <div class="model-config-heading"><h3 id="model-config-title">模型连接设置</h3><span id="model-key-status" class="model-key-status">正在读取密钥状态…</span></div>
+          <div class="model-config-grid">
+            <label class="model-config-field" for="model-base-url">Base URL<input id="model-base-url" type="url" autocomplete="off"></label>
+            <label class="model-config-field" for="model-name">Model Name<input id="model-name" type="text" autocomplete="off"></label>
+            <label class="model-config-field" for="model-api-key">API Key<input id="model-api-key" type="password" autocomplete="new-password" spellcheck="false" placeholder="留空则保留当前密钥"></label>
+          </div>
+          <p id="model-config-error" class="model-config-error" role="alert"></p>
+          <div class="model-config-actions"><button id="cancel-model-config" type="button" class="button ghost">取消</button><button id="save-model-config" type="button" class="button primary">保存并更新</button></div>
+        </section>
+        <nav class="coach-tabs" aria-label="学习方式">
+          <button class="active" data-coach-tab="lesson">分镜学习</button>
+          <button data-coach-tab="chat">AI 问答</button>
+          <button data-coach-tab="submissions">提交记录</button>
+        </nav>
+
+        <section id="lesson-panel" class="coach-panel lesson-panel">
+          <div class="lesson-progress"><span id="lesson-counter">1 / 3</span><input id="lesson-range" type="range" min="0" max="2" value="0" aria-label="教学分镜进度"></div>
+          <pre id="lesson-code" class="lesson-code"></pre>
+          <div id="lesson-visual" class="lesson-visual"></div>
+          <dl id="lesson-variables" class="lesson-variables"></dl>
+          <p id="lesson-caption" class="lesson-caption"></p>
+          <div class="lesson-controls">
+            <button id="lesson-prev" class="button ghost">上一步</button>
+            <button id="lesson-play" class="button primary">自动播放</button>
+            <button id="lesson-next" class="button ghost">下一步</button>
+          </div>
+        </section>
+
+        <section id="chat-panel" class="coach-panel chat-panel" hidden>
+          <div class="chat-session-bar"><span id="chat-session-title"></span><button id="new-chat" type="button" class="text-button">新会话</button></div>
+          <div id="chat-context-summary" class="chat-context-summary" aria-live="polite"></div>
+          <div id="chat-messages" class="messages" aria-live="polite" aria-relevant="additions text"></div>
+          <div class="quick-actions" aria-label="快捷操作">
+            <button data-action="hint" data-message="只根据我当前进度，给一个最关键的下一步提示。用新手能懂的话，不超过 150 字，不要给完整代码。">一步提示</button>
+            <button data-action="code_review" data-message="只定位当前代码最关键的问题：指出位置、原因和最小修改。没有实际运行就不要声称运行过。">定位代码问题</button>
+            <button data-action="solution" data-message="基于编辑器里的当前草稿补全完整解法：保留已有输入方式、变量名和程序结构，优先只补 TODO；除非原结构有错，否则不要另起炉灶重写。给出复杂度和完整 ACM 代码。">完整解答</button>
+            <button data-action="review" data-message="简短复盘当前题目的识别信号、关键判断、易错边界，并根据薄弱点推荐下一步训练。">错题复盘</button>
+          </div>
+          <footer class="composer">
+            <label class="sr-only" for="chat-input">向 AI 算法教练提问</label>
+            <textarea id="chat-input" rows="2" placeholder="直接问具体问题，例如：为什么这里要移动左指针？"></textarea>
+            <div class="composer-actions">
+              <div><button id="clear-chat" class="text-button">清空</button><button id="retry-button" class="text-button" disabled>重试</button></div>
+              <div><button id="stop-button" class="button ghost" hidden>停止</button><button id="send-button" class="button primary">发送 ↑</button></div>
+            </div>
+          </footer>
+        </section>
+
+        <section id="submissions-panel" class="coach-panel submissions-panel" hidden>
+          <div class="section-row submission-heading">
+            <strong id="submission-list-heading" tabindex="-1">最近 200 次提交</strong>
+            <button id="submission-manage" type="button" class="text-button" aria-expanded="false" aria-controls="submission-menu">管理</button>
+          </div>
+          <div id="submission-menu" class="submission-menu" hidden>
+            <button type="button" data-submission-command="select">批量选择</button>
+            <button type="button" data-submission-command="clear-failed">清空失败记录</button>
+            <button type="button" data-submission-command="clear-all" class="danger-text">清空全部记录</button>
+          </div>
+          <div id="submission-bulk-toolbar" class="submission-bulk-toolbar" hidden>
+            <button type="button" data-bulk-command="toggle-page">本页全选</button>
+            <span id="submission-selected-count">已选 0 条</span>
+            <button type="button" data-bulk-command="delete" disabled>删除已选</button>
+            <button type="button" data-bulk-command="cancel">取消</button>
+          </div>
+          <div id="submission-list" class="submission-list" aria-labelledby="submission-list-heading"></div>
+          <nav id="submission-pagination" class="submission-pagination" aria-label="提交记录分页" hidden>
+            <button id="submission-prev" type="button" class="mini-button">上一页</button>
+            <span id="submission-page-status">第 1 / 1 页</span>
+            <button id="submission-next" type="button" class="mini-button">下一页</button>
+          </nav>
+          <div id="submission-detail" class="submission-detail"></div>
+        </section>
+      </aside>
+    </div>
+  </div>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+  <dialog id="problem-import-dialog" class="problem-import-dialog" aria-labelledby="problem-import-title">
+    <div class="problem-import-head">
+      <div><p class="eyebrow">SMART IMPORT</p><h2 id="problem-import-title">粘贴题目</h2></div>
+      <button id="cancel-problem-import" type="button" class="text-button">关闭</button>
+    </div>
+    <p class="problem-import-help">直接粘贴题目文本；题目截图可在下方按 Ctrl+V 粘贴。</p>
+    <label for="problem-import-text">题目文本</label>
+    <textarea id="problem-import-text" rows="12" placeholder="粘贴题目描述、输入输出、样例……"></textarea>
+    <section id="problem-image-drop" class="problem-image-drop" tabindex="0" aria-label="粘贴题目截图">
+      <p id="problem-image-empty">在这里按 Ctrl+V 粘贴截图，或选择图片</p>
+      <img id="problem-image-preview" alt="题目截图预览" hidden>
+      <div><button id="choose-problem-image" type="button" class="text-button">选择图片</button><button id="clear-problem-image" type="button" class="text-button" hidden>移除图片</button></div>
+    </section>
+    <input id="problem-image-input" type="file" accept="image/png,image/jpeg,image/webp" hidden>
+    <p id="problem-import-error" class="model-config-error" role="alert"></p>
+    <div class="problem-import-actions"><button id="submit-problem-import" type="button" class="button primary">AI 整理并加入题库</button></div>
+  </dialog>
+  <script type="module" src="/app.mjs"></script>
+</body>
+</html>
